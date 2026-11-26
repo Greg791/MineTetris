@@ -1,0 +1,583 @@
+/* ======================= СБРОС ======================= */
+* { box-sizing: border-box; }
+
+/* ======================= СТРАНИЦА ======================= */
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: #eee;
+  font-family: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
+  background-color: #241b14;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, .65), rgba(0, 0, 0, .85)),
+    repeating-linear-gradient(45deg, #3a2a1c 0 20px, #33251a 20px 40px);
+}
+
+/* ======================= РАЗМЫТЫЙ ФОН ======================= */
+#bg {
+  position: fixed;
+  left: -8%; top: -8%;
+  width: 116%; height: 116%;
+  z-index: 0;
+  filter: blur(24px) brightness(.5) saturate(1.35);
+  pointer-events: none;
+}
+
+/* ======================= КОНТЕЙНЕР ИГРЫ ======================= */
+.game {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+/* ======================= ПАНЕЛИ ======================= */
+.panel {
+  width: 170px;
+  padding: 12px;
+  background: #3a3a3a;
+  border: 4px solid #0d0d0d;
+  box-shadow:
+    inset 3px 3px 0 #5c5c5c,
+    inset -3px -3px 0 #212121,
+    0 0 0 3px #5b8f3a;
+}
+
+.logo {
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  color: #8fd45a;
+  text-shadow: 2px 2px 0 #000;
+  margin-bottom: 14px;
+  letter-spacing: 1px;
+}
+.logo span { color: #ffd23f; }
+
+/* ======================= СТАТИСТИКА ======================= */
+.stat {
+  background: #141414;
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0 #2a2a2a, inset -2px -2px 0 #0a0a0a;
+  padding: 9px 8px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.lbl {
+  display: block;
+  font-size: 8px;
+  color: #8fd45a;
+  letter-spacing: 1px;
+  margin-bottom: 7px;
+}
+.val {
+  font-size: 16px;
+  color: #ffd23f;
+  text-shadow: 2px 2px 0 #000;
+}
+.valSmall { font-size: 10px; letter-spacing: 1px; }
+
+/* ======================= ПОДСКАЗКИ ======================= */
+.hint {
+  font-size: 7px;
+  line-height: 2.1;
+  color: #9fa8b0;
+  text-align: center;
+  margin-top: 6px;
+}
+
+/* ======================= ИГРОВОЕ ПОЛЕ ======================= */
+.stage { position: relative; }
+
+#board {
+  display: block;
+  image-rendering: pixelated;
+  border: 4px solid #0d0d0d;
+  box-shadow:
+    0 0 0 4px #5b8f3a,
+    0 0 45px rgba(91, 143, 58, .45);
+}
+
+#next {
+  display: block;
+  margin: 0 auto;
+  image-rendering: pixelated;
+  border: 3px solid #000;
+}
+
+/* ======================= ОВЕРЛЕЙ ======================= */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(0, 0, 0, .78);
+}
+.overlay h2 {
+  margin: 0;
+  font-size: 16px;
+  color: #ffd23f;
+  text-shadow: 3px 3px 0 #000;
+}
+.overlay p {
+  margin: 0;
+  font-size: 8px;
+  line-height: 2;
+  color: #cfd8dc;
+  white-space: pre-line;
+}
+.overlayBtns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 210px;
+}
+
+.hidden { display: none; }
+
+/* ======================= КНОПКИ ======================= */
+.mcBtn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 13px 16px;
+  color: #fff;
+  background: #5a5a5a;
+  border: 3px solid #000;
+  box-shadow:
+    inset 2px 2px 0 #8a8a8a,
+    inset -2px -2px 0 #2a2a2a,
+    0 0 0 2px #5b8f3a;
+  text-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+  transition: background .08s, transform .08s;
+  width: 100%;
+}
+.mcBtn:hover { background: #6a6a6a; }
+.mcBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow:
+    inset 2px 2px 0 #2a2a2a,
+    inset -2px -2px 0 #8a8a8a,
+    0 0 0 2px #5b8f3a;
+}
+.mcBtn.overlayBtn { font-size: 9px; padding: 11px 12px; }
+.mcBtnSmall { font-size: 8px; padding: 10px 12px; background: #4a3a3a; }
+.mcBtnSmall:hover { background: #5a4545; }
+
+/* ======================= ЭКРАНЫ ======================= */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 8, 6, .45);
+  overflow-y: auto;
+}
+.screen.hidden { display: none; }
+
+.menuPanel {
+  width: 340px;
+  max-width: 100%;
+  padding: 28px 24px;
+  background: #3a3a3a;
+  border: 4px solid #0d0d0d;
+  box-shadow:
+    inset 3px 3px 0 #5c5c5c,
+    inset -3px -3px 0 #212121,
+    0 0 0 4px #5b8f3a,
+    0 0 45px rgba(91, 143, 58, .5);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.menuLogo {
+  font-size: 24px;
+  line-height: 1.35;
+  margin-bottom: 6px;
+}
+
+.menuTitle {
+  font-size: 14px;
+  text-align: center;
+  color: #ffd23f;
+  text-shadow: 3px 3px 0 #000;
+  margin: 0 0 6px;
+  letter-spacing: 1px;
+}
+
+.menuBest {
+  font-size: 9px;
+  text-align: center;
+  color: #8fd45a;
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+.menuBest span { color: #ffd23f; font-size: 13px; }
+
+/* ======================= КАРТОЧКА ПОЛЬЗОВАТЕЛЯ ======================= */
+.userCard {
+  background: #141414;
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0 #2a2a2a, inset -2px -2px 0 #0a0a0a;
+  padding: 12px 10px;
+  text-align: center;
+}
+.userCardName {
+  font-size: 11px;
+  color: #8fd45a;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+.userCardId {
+  font-size: 8px;
+  color: #9fa8b0;
+  word-break: break-all;
+  line-height: 1.6;
+  letter-spacing: 1px;
+}
+
+/* ======================= РЕЖИМЫ ======================= */
+.modeLabel {
+  font-size: 8px;
+  color: #8fd45a;
+  text-align: center;
+  letter-spacing: 1px;
+}
+.modeGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.modeBtn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  letter-spacing: .5px;
+  padding: 10px 6px;
+  color: #fff;
+  background: #4a5a3a;
+  border: 3px solid #000;
+  box-shadow:
+    inset 2px 2px 0 #7a9a5a,
+    inset -2px -2px 0 #2a3a1a,
+    0 0 0 2px #5b8f3a;
+  text-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+  transition: background .08s, transform .08s;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  min-height: 58px;
+  justify-content: center;
+}
+.modeBtn:hover { background: #5a6a4a; }
+.modeBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow:
+    inset 2px 2px 0 #2a3a1a,
+    inset -2px -2px 0 #7a9a5a,
+    0 0 0 2px #5b8f3a;
+}
+.modeBtnName { color: #fff; }
+.modeBtnBest {
+  font-size: 11px;
+  color: #ffd23f;
+  text-shadow: 2px 2px 0 #000;
+}
+.modeBtnLocked {
+  background: #3a2a2a;
+  box-shadow:
+    inset 2px 2px 0 #5a4a4a,
+    inset -2px -2px 0 #1a0a0a,
+    0 0 0 2px #5a3a3a;
+  cursor: not-allowed;
+  opacity: .85;
+}
+.modeBtnLocked:hover { background: #3a2a2a; }
+.modeBtnLocked .modeBtnName { color: #9a7a7a; }
+.modeBtnLocked .modeBtnBest {
+  font-size: 7px;
+  color: #9a7a7a;
+  line-height: 1.6;
+}
+.modeBtnInsane {
+  background: #5a2a4a;
+  box-shadow:
+    inset 2px 2px 0 #9a4a7a,
+    inset -2px -2px 0 #2a0a1a,
+    0 0 0 2px #b84a8a;
+}
+.modeBtnInsane:hover { background: #6a3a5a; }
+
+/* ======================= ФОРМА ======================= */
+.fieldLabel {
+  font-size: 8px;
+  color: #8fd45a;
+  letter-spacing: 1px;
+  margin-bottom: -4px;
+}
+.mcInput {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  padding: 12px 10px;
+  color: #fff;
+  background: #141414;
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0 #2a2a2a, inset -2px -2px 0 #0a0a0a;
+  outline: none;
+  width: 100%;
+  transition: box-shadow .1s;
+}
+.mcInput::placeholder { color: #4a4a4a; }
+.mcInput:focus {
+  box-shadow:
+    inset 2px 2px 0 #2a2a2a,
+    inset -2px -2px 0 #0a0a0a,
+    0 0 0 2px #5b8f3a;
+}
+
+.loginError {
+  font-size: 8px;
+  color: #ff5c5c;
+  text-align: center;
+  line-height: 1.6;
+  padding: 8px 6px;
+  background: rgba(60, 0, 0, .5);
+  border: 2px solid #5a0000;
+}
+.loginHint {
+  font-size: 7px;
+  color: #7a7a7a;
+  text-align: center;
+  line-height: 1.8;
+}
+
+/* ======================= РЕКОРДЫ ======================= */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.tab {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  letter-spacing: .5px;
+  padding: 9px 4px;
+  color: #9fa8b0;
+  background: #2a2a2a;
+  border: 3px solid #000;
+  box-shadow:
+    inset 2px 2px 0 #3a3a3a,
+    inset -2px -2px 0 #101010;
+  cursor: pointer;
+  transition: background .1s, color .1s;
+}
+.tab:hover { background: #333; }
+.tab.active {
+  color: #ffd23f;
+  background: #4a5a3a;
+  box-shadow:
+    inset 2px 2px 0 #7a9a5a,
+    inset -2px -2px 0 #2a3a1a,
+    0 0 0 2px #5b8f3a;
+}
+.recordsOwner {
+  font-size: 8px;
+  color: #8fd45a;
+  text-align: center;
+  margin-bottom: 2px;
+  word-break: break-all;
+  line-height: 1.6;
+}
+
+/* ======================= СПИСОК РЕКОРДОВ ======================= */
+.recordList {
+  background: #141414;
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0 #2a2a2a, inset -2px -2px 0 #0a0a0a;
+  padding: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 120px;
+}
+.recordRow {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 8px;
+  font-size: 9px;
+  border-bottom: 1px dashed #2c2c2c;
+}
+.recordRow:last-child { border-bottom: none; }
+
+.recordPlace { color: #8fd45a; }
+
+.recordNames {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.recordName {
+  color: #dfe8c8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+}
+.recordId {
+  font-size: 6px;
+  color: #6a7a5a;
+  letter-spacing: .5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: .8;
+}
+.recordScore { color: #ffd23f; }
+
+.recordGold   .recordPlace { color: #ffd23f; }
+.recordSilver .recordPlace { color: #cfd8dc; }
+.recordBronze .recordPlace { color: #d9865a; }
+
+.recordMe {
+  background: rgba(91, 143, 58, .18);
+  box-shadow: inset 0 0 0 1px rgba(143, 212, 90, .35);
+}
+.recordMe .recordName { color: #8fd45a; }
+
+.recordEmpty {
+  color: #7a7a7a;
+  font-size: 8px;
+  line-height: 1.8;
+  text-align: center;
+  padding: 20px 6px;
+}
+
+/* ======================= АККАУНТ ======================= */
+.accountIdBox {
+  background: #141414;
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0 #2a2a2a, inset -2px -2px 0 #0a0a0a;
+  padding: 14px 10px;
+  text-align: center;
+}
+.accountIdLabel {
+  font-size: 8px;
+  color: #8fd45a;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.accountIdValue {
+  font-size: 14px;
+  color: #ffd23f;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+  user-select: all;
+  word-break: break-all;
+}
+.accountIdValue:hover { color: #fff; }
+.accountIdNote {
+  font-size: 7px;
+  color: #7a8a6a;
+  letter-spacing: .5px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+.accountEmailBox {
+  background: #141414;
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0 #2a2a2a, inset -2px -2px 0 #0a0a0a;
+  padding: 12px 10px;
+  text-align: center;
+}
+.accountEmailValue {
+  font-size: 9px;
+  color: #cfd8dc;
+  word-break: break-all;
+  line-height: 1.6;
+}
+
+.sectionTitle {
+  font-size: 9px;
+  color: #8fd45a;
+  text-align: center;
+  letter-spacing: 1px;
+  margin-top: 8px;
+  padding: 6px 0;
+  border-top: 2px dashed #2c2c2c;
+}
+
+.accMsg {
+  font-size: 8px;
+  text-align: center;
+  line-height: 1.6;
+  padding: 8px 6px;
+  color: #ff5c5c;
+  background: rgba(60, 0, 0, .5);
+  border: 2px solid #5a0000;
+}
+.accMsgOk {
+  color: #8fd45a;
+  background: rgba(20, 50, 10, .5);
+  border-color: #2a4a10;
+}
+
+/* ======================= ТОСТ ======================= */
+#toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  padding: 14px 18px;
+  font-size: 9px;
+  color: #ffd23f;
+  background: #3a3a3a;
+  border: 3px solid #000;
+  box-shadow:
+    inset 2px 2px 0 #5c5c5c,
+    inset -2px -2px 0 #212121,
+    0 0 0 2px #5b8f3a;
+  opacity: 0;
+  transition: opacity .3s, transform .3s;
+  pointer-events: none;
+  z-index: 100;
+  max-width: 90vw;
+  text-align: center;
+  line-height: 1.6;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ======================= АДАПТИВ ======================= */
+@media (max-width: 760px) {
+  .game { flex-wrap: wrap; justify-content: center; }
+  .panel { width: 150px; }
+  #board { width: min(300px, 62vw); height: auto; }
+  .menuPanel { width: 300px; padding: 22px 18px; }
+  .menuLogo { font-size: 20px; }
+}

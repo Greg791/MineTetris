@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MineTetris — тетрис в стиле Майнкрафта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- ======================= ВХОД ======================= -->
+<div class="screen" id="loginScreen">
+  <div class="menuPanel">
+    <div class="logo menuLogo">MINE<br><span>TETRIS</span></div>
+    <h2 class="menuTitle">ВХОД</h2>
+
+    <label class="fieldLabel" for="inpEmail">EMAIL</label>
+    <input class="mcInput" id="inpEmail" type="email"
+           placeholder="player@mine.ru" autocomplete="email" maxlength="60">
+
+    <label class="fieldLabel" for="inpPassword">ПАРОЛЬ</label>
+    <input class="mcInput" id="inpPassword" type="password"
+           placeholder="••••" autocomplete="current-password" maxlength="64">
+
+    <div class="loginError hidden" id="loginError"></div>
+
+    <button class="mcBtn" id="btnLogin">ВОЙТИ</button>
+    <button class="mcBtn mcBtnSmall" id="btnToRegister">СОЗДАТЬ АККАУНТ</button>
+    <div class="loginHint">ID выдаётся автоматически при регистрации и не меняется. Его можно посмотреть в настройках аккаунта.</div>
+  </div>
+</div>
+
+<!-- ======================= РЕГИСТРАЦИЯ ======================= -->
+<div class="screen hidden" id="registerScreen">
+  <div class="menuPanel">
+    <div class="logo menuLogo">MINE<br><span>TETRIS</span></div>
+    <h2 class="menuTitle">РЕГИСТРАЦИЯ</h2>
+
+    <label class="fieldLabel" for="inpRegEmail">EMAIL</label>
+    <input class="mcInput" id="inpRegEmail" type="email"
+           placeholder="player@mine.ru" autocomplete="email" maxlength="60">
+
+    <label class="fieldLabel" for="inpRegName">ИМЯ ИГРОКА</label>
+    <input class="mcInput" id="inpRegName" type="text"
+           placeholder="Steve" maxlength="16" autocomplete="nickname">
+
+    <label class="fieldLabel" for="inpRegPass">ПАРОЛЬ</label>
+    <input class="mcInput" id="inpRegPass" type="password"
+           placeholder="минимум 4 символа" maxlength="64" autocomplete="new-password">
+
+    <label class="fieldLabel" for="inpRegPass2">ПОВТОРИТЕ ПАРОЛЬ</label>
+    <input class="mcInput" id="inpRegPass2" type="password"
+           placeholder="••••" maxlength="64" autocomplete="new-password">
+
+    <div class="loginError hidden" id="registerError"></div>
+
+    <button class="mcBtn" id="btnRegister">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+    <button class="mcBtn mcBtnSmall" id="btnBackToLogin">НАЗАД КО ВХОДУ</button>
+    <div class="loginHint">ID будет сгенерирован из вашего имени и останется навсегда.</div>
+  </div>
+</div>
+
+<!-- ======================= ГЛАВНОЕ МЕНЮ ======================= -->
+<div class="screen hidden" id="menuScreen">
+  <div class="menuPanel">
+    <div class="logo menuLogo">MINE<br><span>TETRIS</span></div>
+
+    <div class="userCard">
+      <div class="userCardName" id="menuUserName">—</div>
+      <div class="userCardId" id="menuUserId">—</div>
+    </div>
+
+    <div class="menuBest">
+      ЛУЧШИЙ РЕЗУЛЬТАТ: <span id="menuBest">0</span>
+    </div>
+
+    <div class="modeLabel">ВЫБЕРИТЕ РЕЖИМ</div>
+
+    <div class="modeGrid">
+      <button class="modeBtn" data-mode="easy" type="button">
+        <span class="modeBtnName">ЛЕГКО</span>
+        <span class="modeBtnBest" data-best="easy">0</span>
+      </button>
+      <button class="modeBtn" data-mode="normal" type="button">
+        <span class="modeBtnName">НОРМАЛЬНО</span>
+        <span class="modeBtnBest" data-best="normal">0</span>
+      </button>
+      <button class="modeBtn" data-mode="hard" type="button">
+        <span class="modeBtnName">СЛОЖНО</span>
+        <span class="modeBtnBest" data-best="hard">0</span>
+      </button>
+      <button class="modeBtn modeBtnLocked" id="btnInsane" data-mode="insane" type="button" disabled>
+        <span class="modeBtnName">НЕВОЗМОЖНО</span>
+        <span class="modeBtnBest" id="insaneLockLabel">🔒 1000 на СЛОЖНО</span>
+      </button>
+    </div>
+
+    <button class="mcBtn" id="btnRecords">РЕКОРДЫ</button>
+    <button class="mcBtn" id="btnAccount">АККАУНТ</button>
+    <button class="mcBtn" id="btnClose">ЗАКРЫТЬ САЙТ</button>
+    <button class="mcBtn mcBtnSmall" id="btnLogout">ВЫЙТИ</button>
+  </div>
+</div>
+
+<!-- ======================= РЕКОРДЫ ======================= -->
+<div class="screen hidden" id="recordsScreen">
+  <div class="menuPanel">
+    <h2 class="menuTitle">РЕКОРДЫ</h2>
+    <div class="recordsOwner" id="recordsOwner">—</div>
+
+    <div class="tabs" id="recordTabs">
+      <button class="tab active" data-mode="easy" type="button">ЛЕГКО</button>
+      <button class="tab" data-mode="normal" type="button">НОРМАЛЬНО</button>
+      <button class="tab" data-mode="hard" type="button">СЛОЖНО</button>
+      <button class="tab" data-mode="insane" type="button">НЕВОЗМОЖНО</button>
+    </div>
+
+    <div class="recordList" id="recordList"></div>
+    <button class="mcBtn" id="btnBack">НАЗАД</button>
+  </div>
+</div>
+
+<!-- ======================= АККАУНТ ======================= -->
+<div class="screen hidden" id="accountScreen">
+  <div class="menuPanel">
+    <h2 class="menuTitle">АККАУНТ</h2>
+
+    <div class="accountIdBox">
+      <div class="accountIdLabel">ВАШ ID (постоянный)</div>
+      <div class="accountIdValue" id="accIdValue" title="Нажмите, чтобы скопировать">—</div>
+      <div class="accountIdNote">ID не меняется при смене имени</div>
+    </div>
+
+    <div class="accountEmailBox">
+      <div class="accountIdLabel">EMAIL</div>
+      <div class="accountEmailValue" id="accEmailValue">—</div>
+    </div>
+
+    <div class="sectionTitle">СМЕНИТЬ ИМЯ</div>
+    <label class="fieldLabel" for="accName">НОВОЕ ИМЯ</label>
+    <input class="mcInput" id="accName" type="text" maxlength="16" placeholder="Steve">
+    <div class="accMsg hidden" id="accNameMsg"></div>
+    <button class="mcBtn" id="btnSaveName">СОХРАНИТЬ ИМЯ</button>
+
+    <div class="sectionTitle">СМЕНИТЬ ПАРОЛЬ</div>
+    <label class="fieldLabel" for="accOldPass">ТЕКУЩИЙ ПАРОЛЬ</label>
+    <input class="mcInput" id="accOldPass" type="password" maxlength="64" autocomplete="current-password">
+    <label class="fieldLabel" for="accNewPass">НОВЫЙ ПАРОЛЬ</label>
+    <input class="mcInput" id="accNewPass" type="password" maxlength="64" autocomplete="new-password">
+    <label class="fieldLabel" for="accNewPass2">ПОВТОРИТЕ НОВЫЙ</label>
+    <input class="mcInput" id="accNewPass2" type="password" maxlength="64" autocomplete="new-password">
+    <div class="accMsg hidden" id="accPassMsg"></div>
+    <button class="mcBtn" id="btnSavePass">СОХРАНИТЬ ПАРОЛЬ</button>
+
+    <button class="mcBtn mcBtnSmall" id="btnBackFromAccount">НАЗАД</button>
+  </div>
+</div>
+
+<!-- ======================= ИГРА ======================= -->
+<div class="game hidden" id="gameScreen">
+
+  <aside class="panel">
+    <div class="logo">MINE<br><span>TETRIS</span></div>
+    <div class="stat"><span class="lbl">СЧЁТ</span><b class="val" id="score">0</b></div>
+    <div class="stat"><span class="lbl">ЛИНИИ</span><b class="val" id="lines">0</b></div>
+    <div class="stat"><span class="lbl">РЕЖИМ</span><b class="val valSmall" id="modeName">ЛЕГКО</b></div>
+    <div class="stat"><span class="lbl">РЕКОРД РЕЖИМА</span><b class="val" id="best">0</b></div>
+  </aside>
+
+  <div class="stage">
+    <canvas id="board"></canvas>
+    <div class="overlay hidden" id="overlay">
+      <h2 id="overlayTitle">ПАУЗА</h2>
+      <p id="overlayText">P — продолжить</p>
+      <div class="overlayBtns" id="overlayBtns"></div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="stat">
+      <span class="lbl">ДАЛЕЕ</span>
+      <canvas id="next"></canvas>
+    </div>
+    <div class="hint">
+      A / D — влево / вправо<br>
+      S — вниз<br>
+      W / R — поворот<br>
+      ПРОБЕЛ — сброс<br>
+      P — пауза
+    </div>
+  </aside>
+
+</div>
+
+<!-- ======================= БАЗА ДАННЫХ ======================= -->
+<script src="data_base.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================= КОНСТАНТЫ ======================= */
+  const COLS = 10;
+  const ROWS = 20;
+  const SIZE = 30;
+
+  const MODE_CONFIG = {
+    easy:   { label: 'ЛЕГКО',      startInterval: 1000, stepAccel: 70,  bigChance: 0.05 },
+    normal: { label: 'НОРМАЛЬНО',  startInterval: 800,  stepAccel: 90,  bigChance: 0.15 },
+    hard:   { label: 'СЛОЖНО',     startInterval: 620,  stepAccel: 110, bigChance: 0.30 },
+    insane: { label: 'НЕВОЗМОЖНО', startInterval: 420,  stepAccel: 130, bigChance: 0.50 }
+  };
+
+  const BIG_TYPES = ['X', 'C', 'U', 'W'];
+  const ALL_TYPES = ['I','O','T','S','Z','J','L','P','U','W','C','X'];
+  const RAINBOW_CHANCE = 0.15;
+
+  const boardCanvas = document.getElementById('board');
+  const ctx = boardCanvas.getContext('2d');
+  boardCanvas.width  = COLS * SIZE;
+  boardCanvas.height = ROWS * SIZE;
+
+  const nextCanvas = document.getElementById('next');
+  const nctx = nextCanvas.getContext('2d');
+  const NSIZE = 22;
+  nextCanvas.width  = 4 * NSIZE;
+  nextCanvas.height = 4 * NSIZE;
+
+  const $score = document.getElementById('score');
+  const $lines = document.getElementById('lines');
+  const $best  = document.getElementById('best');
+  const $modeName = document.getElementById('modeName');
+  const $overlay = document.getElementById('overlay');
+  const $ovTitle = document.getElementById('overlayTitle');
+  const $ovText  = document.getElementById('overlayText');
+  const $ovBtns  = document.getElementById('overlayBtns');
+
+  const $loginScreen    = document.getElementById('loginScreen');
+  const $registerScreen = document.getElementById('registerScreen');
+  const $menuScreen     = document.getElementById('menuScreen');
+  const $recordsScreen  = document.getElementById('recordsScreen');
+  const $accountScreen  = document.getElementById('accountScreen');
+  const $gameScreen     = document.getElementById('gameScreen');
+
+  const $inpEmail     = document.getElementById('inpEmail');
+  const $inpPassword  = document.getElementById('inpPassword');
+  const $loginError   = document.getElementById('loginError');
+
+  const $inpRegEmail = document.getElementById('inpRegEmail');
+  const $inpRegName  = document.getElementById('inpRegName');
+  const $inpRegPass  = document.getElementById('inpRegPass');
+  const $inpRegPass2 = document.getElementById('inpRegPass2');
+  const $registerError = document.getElementById('registerError');
+
+  const $menuUserName  = document.getElementById('menuUserName');
+  const $menuUserId    = document.getElementById('menuUserId');
+  const $menuBest      = document.getElementById('menuBest');
+  const $recordList    = document.getElementById('recordList');
+  const $recordsOwner  = document.getElementById('recordsOwner');
+  const $recordTabs    = document.getElementById('recordTabs');
+  const $btnInsane     = document.getElementById('btnInsane');
+  const $insaneLockLabel = document.getElementById('insaneLockLabel');
+
+  const $accIdValue    = document.getElementById('accIdValue');
+  const $accEmailValue = document.getElementById('accEmailValue');
+  const $accName       = document.getElementById('accName');
+  const $accNameMsg    = document.getElementById('accNameMsg');
+  const $accOldPass    = document.getElementById('accOldPass');
+  const $accNewPass    = document.getElementById('accNewPass');
+  const $accNewPass2   = document.getElementById('accNewPass2');
+  const $accPassMsg    = document.getElementById('accPassMsg');
+
+  /* ---- Фон ---- */
+  const bgCanvas = document.getElementById('bg');
+  const bgCtx = bgCanvas.getContext('2d');
+
+  function resizeBg() {
+    bgCanvas.width  = Math.ceil(window.innerWidth  * 1.16);
+    bgCanvas.height = Math.ceil(window.innerHeight * 1.16);
+  }
+  resizeBg();
+  window.addEventListener('resize', resizeBg);
+
+  function drawBackground() {
+    const cw = bgCanvas.width, ch = bgCanvas.height;
+    if (!cw || !ch) return;
+    const bw = boardCanvas.width, bh = boardCanvas.height;
+    const s = Math.max(cw / bw, ch / bh);
+    const w = bw * s, h = bh * s;
+    bgCtx.clearRect(0, 0, cw, ch);
+    bgCtx.drawImage(boardCanvas, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
+
+  /* ======================= ФИГУРЫ ======================= */
+  const SHAPES = {
+    I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+    O: [[1,1],[1,1]],
+    T: [[0,1,0],[1,1,1],[0,0,0]],
+    S: [[0,1,1],[1,1,0],[0,0,0]],
+    Z: [[1,1,0],[0,1,1],[0,0,0]],
+    J: [[1,0,0],[1,1,1],[0,0,0]],
+    L: [[0,0,1],[1,1,1],[0,0,0]],
+    P: [[0,1,0],[1,1,1],[0,1,0]],
+    U: [[1,0,1],[1,1,1],[0,0,0]],
+    W: [[1,0,0],[1,1,0],[0,1,1]],
+    C: [[1,0,0],[1,0,0],[1,1,0]],
+    X: [[0,0,0,0,0],
+        [0,0,0,0,0],
+        [1,1,1,1,1],
+        [0,0,0,0,0],
+        [0,0,0,0,0]]
+  };
+
+  /* ======================= СОСТОЯНИЕ ======================= */
+  let board, piece, nextPiece;
+  let score, lines, best;
+  let gameOver, paused;
+  let dropCounter, dropInterval, lastTime;
+  let popups, flash;
+  let currentScreen = 'login';
+  let currentUser = null;   /* { email, id, name } */
+  let currentMode = 'easy';
+  let recordsMode = 'easy';
+
+  /* ======================= АККАУНТ ======================= */
+  function getBestFor(email, mode) { return DB.getBest(email, mode); }
+  function saveRecordFor(email, mode, value) { return DB.saveRecord(email, mode, value); }
+
+  async function doLogin() {
+    $loginError.classList.add('hidden');
+    const res = await DB.login($inpEmail.value, $inpPassword.value);
+    if (!res.ok) return showLoginError($loginError, res.error);
+    currentUser = res.user;
+    $inpPassword.value = '';
+    goToMenu();
+  }
+
+  async function doRegister() {
+    $registerError.classList.add('hidden');
+
+    const email = $inpRegEmail.value;
+    const name  = $inpRegName.value.trim();
+    const p1 = $inpRegPass.value;
+    const p2 = $inpRegPass2.value;
+
+    if (p1 !== p2) return showLoginError($registerError, 'Пароли не совпадают');
+
+    const res = await DB.register(email, name, p1);
+    if (!res.ok) return showLoginError($registerError, res.error);
+
+    currentUser = res.user;
+    $inpRegPass.value = '';
+    $inpRegPass2.value = '';
+    goToMenu();
+  }
+
+  function showLoginError(el, msg) {
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function logout() {
+    DB.logout();
+    currentUser = null;
+    $inpEmail.value = '';
+    $inpPassword.value = '';
+    $loginError.classList.add('hidden');
+    goToLogin();
+  }
+
+  /* ======================= ЭКРАНЫ ======================= */
+  function hideAllScreens() {
+    $loginScreen.classList.add('hidden');
+    $registerScreen.classList.add('hidden');
+    $menuScreen.classList.add('hidden');
+    $recordsScreen.classList.add('hidden');
+    $accountScreen.classList.add('hidden');
+    $gameScreen.classList.add('hidden');
+  }
+
+  function goToLogin() {
+    currentScreen = 'login';
+    paused = false;
+    hideOverlay();
+    hideAllScreens();
+    $loginScreen.classList.remove('hidden');
+    setTimeout(function () { $inpEmail.focus(); }, 50);
+  }
+
+  function goToRegister() {
+    currentScreen = 'register';
+    paused = false;
+    hideOverlay();
+    hideAllScreens();
+    $registerScreen.classList.remove('hidden');
+    $registerError.classList.add('hidden');
+    setTimeout(function () { $inpRegEmail.focus(); }, 50);
+  }
+
+  function refreshMenuModeButtons() {
+    if (!currentUser) return;
+
+    $menuUserName.textContent = currentUser.name;
+    $menuUserId.textContent   = currentUser.id;
+    $menuBest.textContent     = DB.getBestAnyMode(currentUser.email);
+
+    document.querySelector('[data-best="easy"]').textContent   = getBestFor(currentUser.email, 'easy');
+    document.querySelector('[data-best="normal"]').textContent = getBestFor(currentUser.email, 'normal');
+    document.querySelector('[data-best="hard"]').textContent   = getBestFor(currentUser.email, 'hard');
+
+    const hardBest = DB.getHardBest(currentUser.email);
+    const unlocked = hardBest >= DB.INSANE_UNLOCK_SCORE;
+
+    $btnInsane.disabled = !unlocked;
+    if (unlocked) {
+      $btnInsane.classList.remove('modeBtnLocked');
+      $btnInsane.classList.add('modeBtnInsane');
+      $insaneLockLabel.textContent = getBestFor(currentUser.email, 'insane');
+    } else {
+      $btnInsane.classList.add('modeBtnLocked');
+      $btnInsane.classList.remove('modeBtnInsane');
+      $insaneLockLabel.textContent = '🔒 ' + DB.INSANE_UNLOCK_SCORE + ' на СЛОЖНО';
+    }
+  }
+
+  function goToMenu() {
+    currentScreen = 'menu';
+    paused = false;
+    hideOverlay();
+    refreshMenuModeButtons();
+    hideAllScreens();
+    $menuScreen.classList.remove('hidden');
+  }
+
+  function goToRecords() {
+    currentScreen = 'records';
+    recordsMode = 'easy';
+    renderRecordsTabs();
+    renderRecords();
+    hideAllScreens();
+    $recordsScreen.classList.remove('hidden');
+  }
+
+  function goToAccount() {
+    currentScreen = 'account';
+    if (!currentUser) { goToLogin(); return; }
+
+    $accIdValue.textContent    = currentUser.id;
+    $accEmailValue.textContent = currentUser.email;
+    $accName.value = currentUser.name;
+    $accOldPass.value = '';
+    $accNewPass.value = '';
+    $accNewPass2.value = '';
+    $accNameMsg.classList.add('hidden');
+    $accNameMsg.classList.remove('accMsgOk');
+    $accPassMsg.classList.add('hidden');
+    $accPassMsg.classList.remove('accMsgOk');
+
+    hideAllScreens();
+    $accountScreen.classList.remove('hidden');
+  }
+
+  function goToGame() {
+    currentScreen = 'game';
+    hideAllScreens();
+    $gameScreen.classList.remove('hidden');
+  }
+
+  function renderRecordsTabs() {
+    $recordTabs.querySelectorAll('.tab').forEach(function (t) {
+      t.classList.toggle('active', t.dataset.mode === recordsMode);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderRecords() {
+    if (!currentUser) { $recordList.innerHTML = ''; return; }
+
+    const labels = DB.MODE_LABELS;
+    const unlocked = DB.isInsaneUnlocked(currentUser.email);
+
+    $recordsOwner.textContent = '🌍 ОБЩАЯ ТАБЛИЦА · ' + labels[recordsMode];
+
+    if (recordsMode === 'insane' && !unlocked) {
+      $recordList.innerHTML =
+        '<div class="recordEmpty">🔒 РЕЖИМ НЕ ОТКРЫТ<br>Наберите ' +
+        DB.INSANE_UNLOCK_SCORE + ' очков<br>в режиме «СЛОЖНО», чтобы видеть эти рекорды</div>';
+      return;
+    }
+
+    const rows = DB.getLeaderboard(recordsMode, currentUser.email);
+
+    if (rows.length === 0) {
+      $recordList.innerHTML =
+        '<div class="recordEmpty">Пока никто не играл в этом режиме — станьте первым!</div>';
+      return;
+    }
+
+    let html = '';
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const place = i + 1;
+      const placeCls = place === 1 ? ' recordGold'
+                     : place === 2 ? ' recordSilver'
+                     : place === 3 ? ' recordBronze'
+                     : '';
+      const meCls = r.isMe ? ' recordMe' : '';
+      html +=
+        '<div class="recordRow' + placeCls + meCls + '">' +
+          '<span class="recordPlace">#' + place + '</span>' +
+          '<div class="recordNames">' +
+            '<div class="recordName">' + escapeHtml(r.name) + (r.isMe ? ' (вы)' : '') + '</div>' +
+            '<div class="recordId">' + escapeHtml(r.id) + '</div>' +
+          '</div>' +
+          '<span class="recordScore">' + r.score + '</span>' +
+        '</div>';
+    }
+    $recordList.innerHTML = html;
+  }
+
+  /* ======================= ОТРИСОВКА БЛОКА ======================= */
+  function drawCell(g, px, py, size, color, rainbow, now, gx, gy) {
+    let h, s, l;
+    if (rainbow) {
+      h = ((now * 0.06) + (gx + gy) * 20) % 360;
+      s = 90; l = 60;
+    } else {
+      h = color[0]; s = color[1]; l = color[2];
+    }
+    const b = Math.max(2, size * 0.14);
+
+    g.fillStyle = `hsl(${h},${s}%,${l}%)`;
+    g.fillRect(px, py, size, size);
+
+    g.fillStyle = `hsl(${h},${Math.min(s + 5, 100)}%,${Math.min(l + 20, 92)}%)`;
+    g.fillRect(px, py, size, b);
+    g.fillRect(px, py, b, size);
+
+    g.fillStyle = `hsl(${h},${s}%,${Math.max(l - 24, 6)}%)`;
+    g.fillRect(px, py + size - b, size, b);
+    g.fillRect(px + size - b, py, b, size);
+
+    const q = size / 4;
+    g.fillStyle = 'rgba(0,0,0,0.10)';
+    g.fillRect(px + q * 1.2, py + q * 1.4, q * 0.7, q * 0.7);
+    g.fillRect(px + q * 2.3, py + q * 2.2, q * 0.6, q * 0.6);
+
+    if (rainbow) {
+      const glowHue   = (now * 0.35 + (gx + gy) * 37) % 360;
+      const pulse     = 0.6 + 0.4 * Math.sin(now * 0.012 + (gx + gy));
+      const strokeCol = `hsl(${glowHue},100%,${70 + pulse * 20}%)`;
+
+      g.save();
+      g.shadowColor = strokeCol;
+      g.shadowBlur  = 10 + pulse * 10;
+      g.strokeStyle = strokeCol;
+      g.lineWidth   = 3;
+      g.strokeRect(px + 1.5, py + 1.5, size - 3, size - 3);
+
+      g.shadowBlur  = 18 + pulse * 14;
+      g.lineWidth   = 1.5;
+      g.strokeRect(px + 1.5, py + 1.5, size - 3, size - 3);
+      g.restore();
+
+      g.strokeStyle = 'rgba(255,255,255,0.85)';
+      g.lineWidth   = 1;
+      g.strokeRect(px + 3.5, py + 3.5, size - 7, size - 7);
+    } else {
+      g.strokeStyle = 'rgba(0,0,0,0.5)';
+      g.lineWidth   = 1;
+      g.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+    }
+  }
+
+  function drawNext(now) {
+    nctx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+    nctx.fillStyle = '#141414';
+    nctx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+
+    if (!nextPiece) return;
+
+    const m = nextPiece.m;
+    let minX = 99, maxX = -1, minY = 99, maxY = -1;
+    for (let y = 0; y < m.length; y++) {
+      for (let x = 0; x < m[y].length; x++) {
+        if (!m[y][x]) continue;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+    if (maxX < 0) return;
+
+    const w = (maxX - minX + 1) * NSIZE;
+    const h = (maxY - minY + 1) * NSIZE;
+    const ox = (nextCanvas.width - w) / 2 - minX * NSIZE;
+    const oy = (nextCanvas.height - h) / 2 - minY * NSIZE;
+
+    for (let y = 0; y < m.length; y++) {
+      for (let x = 0; x < m[y].length; x++) {
+        if (!m[y][x]) continue;
+        drawCell(nctx, ox + x * NSIZE, oy + y * NSIZE, NSIZE,
+                 nextPiece.color, nextPiece.rainbow, now, x, y);
+      }
+    }
+  }
+
+  function drawGhost(p, dist) {
+    const now = performance.now();
+
+    for (let y = 0; y < p.m.length; y++) {
+      for (let x = 0; x < p.m[y].length; x++) {
+        if (!p.m[y][x]) continue;
+        const by = p.y + y + dist;
+        if (by < 0) continue;
+        const px = (p.x + x) * SIZE;
+        const py = by * SIZE;
+
+        if (p.rainbow) {
+          const glowHue = (now * 0.35 + (x + y) * 37) % 360;
+          ctx.save();
+          ctx.shadowColor = `hsl(${glowHue},100%,70%)`;
+          ctx.shadowBlur  = 8;
+          ctx.fillStyle   = 'rgba(255,255,255,0.14)';
+          ctx.fillRect(px + 3, py + 3, SIZE - 6, SIZE - 6);
+          ctx.strokeStyle = `hsl(${glowHue},100%,75%)`;
+          ctx.lineWidth   = 2.5;
+          ctx.strokeRect(px + 3, py + 3, SIZE - 6, SIZE - 6);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = 'rgba(255,255,255,0.09)';
+          ctx.fillRect(px + 3, py + 3, SIZE - 6, SIZE - 6);
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+          ctx.lineWidth   = 2;
+          ctx.strokeRect(px + 3, py + 3, SIZE - 6, SIZE - 6);
+        }
+      }
+    }
+  }
+
+  function drawPopups(now) {
+    ctx.textAlign = 'center';
+    ctx.font = '12px "Press Start 2P", monospace';
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      const el = now - p.t0;
+      if (el > 1000) { popups.splice(i, 1); continue; }
+
+      const k = el / 1000;
+      ctx.globalAlpha = 1 - k;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#000';
+      ctx.strokeText(p.text, p.x, p.y - k * 55);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y - k * 55);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function draw(now) {
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        ctx.fillStyle = ((x + y) & 1) ? '#242424' : '#1e1e1e';
+        ctx.fillRect(x * SIZE, y * SIZE, SIZE, SIZE);
+      }
+    }
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 1; x < COLS; x++) {
+      ctx.moveTo(x * SIZE + 0.5, 0);
+      ctx.lineTo(x * SIZE + 0.5, boardCanvas.height);
+    }
+    for (let y = 1; y < ROWS; y++) {
+      ctx.moveTo(0, y * SIZE + 0.5);
+      ctx.lineTo(boardCanvas.width, y * SIZE + 0.5);
+    }
+    ctx.stroke();
+
+    if (board) {
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const c = board[y][x];
+          if (c) drawCell(ctx, x * SIZE, y * SIZE, SIZE, c.c, c.rainbow, now, x, y);
+        }
+      }
+    }
+
+    if (piece && !gameOver) {
+      let dist = 0;
+      while (!collide(piece, 0, dist + 1)) dist++;
+      if (dist > 0) drawGhost(piece, dist);
+
+      for (let y = 0; y < piece.m.length; y++) {
+        for (let x = 0; x < piece.m[y].length; x++) {
+          if (!piece.m[y][x]) continue;
+          const by = piece.y + y;
+          if (by < 0) continue;
+          drawCell(ctx, (piece.x + x) * SIZE, by * SIZE, SIZE,
+                   piece.color, piece.rainbow, now, piece.x + x, by);
+        }
+      }
+    }
+
+    drawPopups(now);
+
+    if (flash > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${flash * 0.28})`;
+      ctx.fillRect(0, 0, boardCanvas.width, boardCanvas.height);
+    }
+
+    drawNext(now);
+  }
+
+  /* ======================= ОВЕРЛЕЙ ======================= */
+  function updateHUD() {
+    $score.textContent = score;
+    $lines.textContent = lines;
+    $best.textContent  = best;
+    $modeName.textContent = MODE_CONFIG[currentMode].label;
+  }
+
+  function hideOverlay() { $overlay.classList.add('hidden'); }
+
+  function addOverlayBtn(text, handler) {
+    const b = document.createElement('button');
+    b.className = 'mcBtn overlayBtn';
+    b.type = 'button';
+    b.textContent = text;
+    b.addEventListener('click', handler);
+    $ovBtns.appendChild(b);
+  }
+
+  function showPauseOverlay() {
+    $ovTitle.textContent = 'ПАУЗА';
+    $ovText.textContent  = 'P — продолжить';
+    $ovBtns.innerHTML = '';
+    addOverlayBtn('ПРОДОЛЖИТЬ', function () { paused = false; hideOverlay(); });
+    addOverlayBtn('В МЕНЮ', function () { paused = false; goToMenu(); });
+    $overlay.classList.remove('hidden');
+  }
+
+  function showGameOverOverlay(result) {
+    $ovTitle.textContent = 'GAME OVER';
+
+    let text = 'СЧЁТ: ' + score;
+    if (result) {
+      if (result.updated) text += '\n🏆 НОВЫЙ РЕКОРД!';
+      else if (result.previousBest > 0) text += '\nРекорд не побит: ' + result.previousBest;
+    }
+    if (result && result.unlockedInsane) {
+      text += '\n🔓 РЕЖИМ «НЕВОЗМОЖНО» ОТКРЫТ!';
+    }
+    $ovText.textContent = text;
+
+    $ovBtns.innerHTML = '';
+    addOverlayBtn('ЗАНОВО', function () { init(currentMode); });
+    addOverlayBtn('В МЕНЮ', function () { goToMenu(); });
+    $overlay.classList.remove('hidden');
+  }
+
+  /* ======================= ЛОГИКА ИГРЫ ======================= */
+  function newBoard() {
+    return Array.from({ length: ROWS }, function () { return new Array(COLS).fill(null); });
+  }
+
+  function randomNormalColor() {
+    const h = (Math.random() * 360) | 0;
+    const s = 55 + Math.floor(Math.random() * 35);
+    const l = 45 + Math.floor(Math.random() * 20);
+    return [h, s, l];
+  }
+
+  function randomPiece(mode) {
+    const cfg = MODE_CONFIG[mode] || MODE_CONFIG.easy;
+
+    let type;
+    if (Math.random() < cfg.bigChance) {
+      type = BIG_TYPES[(Math.random() * BIG_TYPES.length) | 0];
+    } else {
+      const normalTypes = ALL_TYPES.filter(function (t) {
+        return BIG_TYPES.indexOf(t) === -1;
+      });
+      type = normalTypes[(Math.random() * normalTypes.length) | 0];
+    }
+
+    const m = SHAPES[type].map(function (r) { return r.slice(); });
+
+    return {
+      type, m,
+      x: Math.floor((COLS - m[0].length) / 2),
+      y: 0,
+      rainbow: Math.random() < RAINBOW_CHANCE,
+      color: randomNormalColor()
+    };
+  }
+
+  function rotateCW(m) {
+    const N = m.length;
+    const r = Array.from({ length: N }, function () { return new Array(N).fill(0); });
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++)
+        r[x][N - 1 - y] = m[y][x];
+    return r;
+  }
+
+  function collide(p, offX, offY, matrix) {
+    const m = matrix || p.m;
+    for (let y = 0; y < m.length; y++) {
+      for (let x = 0; x < m[y].length; x++) {
+        if (!m[y][x]) continue;
+        const bx = p.x + x + (offX || 0);
+        const by = p.y + y + (offY || 0);
+        if (bx < 0 || bx >= COLS || by >= ROWS) return true;
+        if (by < 0) continue;
+        if (board[by][bx]) return true;
+      }
+    }
+    return false;
+  }
+
+  function tryRotateCW() {
+    if (!piece) return;
+    const rotated = rotateCW(piece.m);
+    const kicks = [[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1]];
+    for (let i = 0; i < kicks.length; i++) {
+      const dx = kicks[i][0], dy = kicks[i][1];
+      if (!collide(piece, dx, dy, rotated)) {
+        piece.m = rotated;
+        piece.x += dx;
+        piece.y += dy;
+        return;
+      }
+    }
+  }
+
+  function addPopup(x, y, text, color) {
+    popups.push({
+      x: Math.max(70, Math.min(boardCanvas.width - 70, x)),
+      y: Math.max(30, y),
+      text, color,
+      t0: performance.now()
+    });
+  }
+
+  function spawn() {
+    piece = nextPiece;
+    nextPiece = randomPiece(currentMode);
+    piece.x = Math.floor((COLS - piece.m[0].length) / 2);
+    piece.y = 0;
+    if (collide(piece)) endGame();
+  }
+
+  function endGame() {
+    gameOver = true;
+    piece = null;
+
+    let result = null;
+    if (currentUser) {
+      result = saveRecordFor(currentUser.email, currentMode, score);
+      best = getBestFor(currentUser.email, currentMode);
+    }
+
+    updateHUD();
+    showGameOverOverlay(result);
+  }
+
+  function togglePause() {
+    if (gameOver || currentScreen !== 'game') return;
+    paused = !paused;
+    if (paused) showPauseOverlay();
+    else hideOverlay();
+  }
+
+  function step() {
+    if (!piece) return;
+    if (!collide(piece, 0, 1)) piece.y++;
+    else lockPiece();
+  }
+
+  function lockPiece() {
+    if (!piece) return;
+
+    const p = piece;
+    let topOut = false;
+    const cx = (p.x + p.m[0].length / 2) * SIZE;
+    const cy = Math.max(p.y, 0) * SIZE + SIZE;
+
+    for (let y = 0; y < p.m.length; y++) {
+      for (let x = 0; x < p.m[y].length; x++) {
+        if (!p.m[y][x]) continue;
+        const by = p.y + y;
+        const bx = p.x + x;
+        if (by < 0) { topOut = true; continue; }
+        if (by >= ROWS || bx < 0 || bx >= COLS) continue;
+        board[by][bx] = { c: p.color, rainbow: p.rainbow };
+      }
+    }
+
+    let gained = 5;
+    let label = '+5';
+    let col = '#ffffff';
+
+    if (p.rainbow) {
+      gained += 50;
+      label = '+55';
+      col = '#ffd23f';
+      flash = 1;
+    }
+
+    let cleared = 0;
+    for (let y = ROWS - 1; y >= 0; y--) {
+      if (board[y].every(function (v) { return v; })) {
+        board.splice(y, 1);
+        board.unshift(new Array(COLS).fill(null));
+        cleared++;
+        y++;
+      }
+    }
+    if (cleared > 0) {
+      const bonus = cleared * 20;
+      gained += bonus;
+      label += ' +' + bonus;
+      col = '#5fd3ff';
+    }
+
+    score += gained;
+    lines += cleared;
+
+    const cfg = MODE_CONFIG[currentMode];
+    dropInterval = Math.max(120, cfg.startInterval - Math.floor(lines / 5) * cfg.stepAccel);
+
+    addPopup(cx, cy, label, col);
+    updateHUD();
+
+    piece = null;
+
+    if (topOut) { endGame(); return; }
+    spawn();
+  }
+
+  /* ======================= УПРАВЛЕНИЕ ======================= */
+  document.addEventListener('keydown', function (e) {
+    const k = e.key;
+
+    if (currentScreen === 'login') {
+      if (k === 'Enter') doLogin();
+      return;
+    }
+    if (currentScreen === 'register') {
+      if (k === 'Enter') doRegister();
+      return;
+    }
+    if (currentScreen === 'records' || currentScreen === 'account') {
+      if (k === 'Escape') goToMenu();
+      return;
+    }
+    if (currentScreen === 'menu') {
+      return;
+    }
+
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].indexOf(k) !== -1) {
+      e.preventDefault();
+    }
+
+    if (gameOver) {
+      if (k === 'Enter' && !paused) init(currentMode);
+      return;
+    }
+
+    if (k === 'p' || k === 'P' || k === 'Escape') { togglePause(); return; }
+    if (paused || !piece) return;
+
+    const lower = k.length === 1 ? k.toLowerCase() : k;
+
+    switch (lower) {
+      case 'ArrowLeft':
+      case 'a':
+        if (!collide(piece, -1, 0)) piece.x--;
+        break;
+
+      case 'ArrowRight':
+      case 'd':
+        if (!collide(piece, 1, 0)) piece.x++;
+        break;
+
+      case 'ArrowDown':
+      case 's':
+        if (!collide(piece, 0, 1)) { piece.y++; dropCounter = 0; }
+        break;
+
+      case 'ArrowUp':
+      case 'w':
+      case 'r':
+        tryRotateCW();
+        break;
+
+      case ' ':
+        while (!collide(piece, 0, 1)) piece.y++;
+        lockPiece();
+        dropCounter = 0;
+        break;
+    }
+  });
+
+  /* ======================= КНОПКИ ======================= */
+  document.getElementById('btnLogin').addEventListener('click', doLogin);
+  document.getElementById('btnToRegister').addEventListener('click', goToRegister);
+  document.getElementById('btnBackToLogin').addEventListener('click', goToLogin);
+  document.getElementById('btnRegister').addEventListener('click', doRegister);
+
+  document.getElementById('btnRecords').addEventListener('click', goToRecords);
+  document.getElementById('btnAccount').addEventListener('click', goToAccount);
+  document.getElementById('btnBack').addEventListener('click', goToMenu);
+  document.getElementById('btnBackFromAccount').addEventListener('click', goToMenu);
+  document.getElementById('btnLogout').addEventListener('click', logout);
+
+  document.querySelectorAll('.modeBtn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const mode = btn.dataset.mode;
+      if (mode === 'insane' && !DB.isInsaneUnlocked(currentUser.email)) return;
+      init(mode);
+    });
+  });
+
+  $recordTabs.addEventListener('click', function (e) {
+    const tab = e.target.closest('.tab');
+    if (!tab) return;
+    recordsMode = tab.dataset.mode;
+    renderRecordsTabs();
+    renderRecords();
+  });
+
+  document.getElementById('btnClose').addEventListener('click', function () {
+    try { window.close(); } catch (e) {}
+    setTimeout(function () {
+      if (!window.closed) {
+        showToast('Закройте вкладку вручную: Ctrl+W / Cmd+W');
+      }
+    }, 150);
+  });
+
+  /* ---- Настройки аккаунта ---- */
+  document.getElementById('btnSaveName').addEventListener('click', function () {
+    $accNameMsg.classList.add('hidden');
+    $accNameMsg.classList.remove('accMsgOk');
+    if (!currentUser) return;
+    const res = DB.changeName(currentUser.email, $accName.value);
+    if (!res.ok) {
+      $accNameMsg.textContent = res.error;
+      $accNameMsg.classList.remove('hidden');
+      return;
+    }
+    currentUser.name = res.name;
+    /* ID не меняется */
+    $accNameMsg.textContent = '✓ Имя обновлено';
+    $accNameMsg.classList.remove('hidden');
+    $accNameMsg.classList.add('accMsgOk');
+    setTimeout(function () { $accNameMsg.classList.remove('accMsgOk'); }, 1500);
+  });
+
+  document.getElementById('btnSavePass').addEventListener('click', async function () {
+    $accPassMsg.classList.add('hidden');
+    $accPassMsg.classList.remove('accMsgOk');
+    if (!currentUser) return;
+
+    const p1 = $accNewPass.value;
+    const p2 = $accNewPass2.value;
+    if (p1 !== p2) {
+      $accPassMsg.textContent = 'Пароли не совпадают';
+      $accPassMsg.classList.remove('hidden');
+      return;
+    }
+    const res = await DB.changePassword(currentUser.email, $accOldPass.value, p1);
+    if (!res.ok) {
+      $accPassMsg.textContent = res.error;
+      $accPassMsg.classList.remove('hidden');
+      return;
+    }
+    $accOldPass.value = '';
+    $accNewPass.value = '';
+    $accNewPass2.value = '';
+    $accPassMsg.textContent = '✓ Пароль обновлён';
+    $accPassMsg.classList.remove('hidden');
+    $accPassMsg.classList.add('accMsgOk');
+    setTimeout(function () { $accPassMsg.classList.remove('accMsgOk'); }, 1500);
+  });
+
+  $accIdValue.addEventListener('click', function () {
+    const id = $accIdValue.textContent.trim();
+    if (!id || id === '—') return;
+    try {
+      navigator.clipboard.writeText(id).then(function () {
+        showToast('ID скопирован: ' + id);
+      }).catch(function () { showToast('Не удалось скопировать'); });
+    } catch (e) {
+      showToast('ID: ' + id);
+    }
+  });
+
+  /* ---- Тост ---- */
+  function showToast(text) {
+    let t = document.getElementById('toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+
+  /* ======================= ИГРОВОЙ ЦИКЛ ======================= */
+  function loop(now) {
+    const dt = Math.min(now - lastTime, 120);
+    lastTime = now;
+
+    if (currentScreen === 'game' && !paused && !gameOver && piece) {
+      dropCounter += dt;
+      if (dropCounter >= dropInterval) {
+        dropCounter = 0;
+        step();
+      }
+    }
+
+    if (flash > 0) flash = Math.max(0, flash - dt / 300);
+
+    draw(now);
+    drawBackground();
+    requestAnimationFrame(loop);
+  }
+
+  /* ======================= СТАРТ ИГРЫ ======================= */
+  function init(mode) {
+    if (!currentUser) { goToLogin(); return; }
+
+    if (!MODE_CONFIG[mode]) mode = 'easy';
+    if (mode === 'insane' && !DB.isInsaneUnlocked(currentUser.email)) {
+      showToast('Режим «Невозможно» ещё не открыт');
+      goToMenu();
+      return;
+    }
+
+    currentMode = mode;
+
+    board = newBoard();
+    score = 0;
+    lines = 0;
+    gameOver = false;
+    paused = false;
+    dropCounter = 0;
+    dropInterval = MODE_CONFIG[mode].startInterval;
+    popups = [];
+    flash = 0;
+
+    best = getBestFor(currentUser.email, mode);
+
+    nextPiece = randomPiece(mode);
+    spawn();
+    updateHUD();
+    hideOverlay();
+    goToGame();
+
+    lastTime = performance.now();
+  }
+
+  /* ======================= ПЕРВИЧНЫЙ СТАРТ ======================= */
+  board = newBoard();
+  popups = [];
+  flash = 0;
+
+  (function boot() {
+    const email = DB.getSession();
+    if (email) {
+      const u = DB.findUser(email);
+      if (u) {
+        currentUser = { email: u.email, id: u.id, name: u.name };
+        goToMenu();
+        return;
+      }
+      DB.logout();
+    }
+    goToLogin();
+  })();
+
+  requestAnimationFrame(function (t) {
+    lastTime = t;
+    loop(t);
+  });
+
+})();
+</script>
+</body>
+</html>
